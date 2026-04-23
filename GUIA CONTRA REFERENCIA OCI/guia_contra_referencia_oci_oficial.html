@@ -1,0 +1,214 @@
+
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  .wrap{font-family:Arial,sans-serif;max-width:720px;margin:0 auto;padding:8px;font-size:11px;color:#000;}
+  .top-buttons{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;}
+  .btn{padding:5px 16px;border:1px solid #aaa;border-radius:4px;font-size:12px;cursor:pointer;background:#f0f0f0;color:#333;}
+  .btn-print{background:#1a5fa8;color:#fff;border-color:#1a5fa8;}
+  .btn-print:hover{background:#154d8c;}
+  .btn-pdf{background:#c0392b;color:#fff;border-color:#922b21;}
+  .btn-pdf:hover{background:#922b21;}
+  .btn-clear{background:#fce;color:#900;border-color:#f99;}
+  .form-page{position:relative;overflow:hidden;}
+
+  /* MARCA D'ÁGUA */
+  .watermark{
+    position:absolute;top:0;left:0;right:0;bottom:0;
+    display:flex;flex-direction:column;
+    align-items:center;justify-content:center;
+    pointer-events:none;z-index:0;gap:4px;
+  }
+  .watermark-sus{
+    font-size:160px;font-weight:900;
+    color:rgba(185,185,185,0.22);
+    letter-spacing:6px;line-height:1;
+    font-family:Georgia,'Times New Roman',Times,serif;
+  }
+  .watermark-text{
+    font-size:30px;font-weight:700;
+    color:rgba(185,185,185,0.18);
+    letter-spacing:9px;
+    font-family:Georgia,'Times New Roman',Times,serif;
+    text-transform:uppercase;
+    margin-top: 10PX;
+  }
+
+  .form-content{position:relative;z-index:1;}
+  .header-outer{border:1.5px solid #888;display:flex;align-items:center;padding:5px 8px;gap:10px;background:#fff;}
+  .header-logo-area{display:flex;align-items:center;gap:0;flex-shrink:0;}
+  .logo-pbh{height:46px;width:auto;display:block;object-fit:contain;}
+  .header-title-box{flex:1;border:1px solid #888;padding:7px 12px;display:flex;align-items:center;justify-content:center;min-height:36px;}
+  .header-title{font-size:13px;font-weight:900;color:#000;letter-spacing:0.3px;}
+  .sec-title{background:#8a8a8a;color:#fff;font-weight:700;font-size:11px;padding:3px 8px;border:1px solid #888;border-top:none;}
+  .sec-title-first{border-top:1px solid #888;margin-top:10px;}
+  .tbl{width:100%;border-collapse:collapse;}
+  .tbl td{border:1px solid #888;border-top:none;padding:2px 5px 1px;vertical-align:top;}
+  .lbl{font-size:8px;color:#444;display:block;text-transform:uppercase;margin-bottom:1px;letter-spacing:0.2px;}
+  .finput{width:100%;border:none;outline:none;font-size:11px;background:transparent;color:#000;min-height:18px;padding:0;font-family:Arial,sans-serif;}
+  .finput:focus{background:#eaf3ff;border-radius:2px;}
+  textarea.finput{resize:none;font-family:Arial,sans-serif;min-height:110px;}
+  .tbl-header td{background:#c8c8c8;font-weight:700;font-size:10px;text-align:center;padding:4px 5px;border:1px solid #888;border-top:none;}
+  .exam-td{height:22px;}
+  .check-area{padding:5px 8px;border:1px solid #888;border-top:none;}
+  .check-lbl-top{font-size:9px;color:#444;text-transform:uppercase;display:block;margin-bottom:4px;}
+  .chk-box{width:12px;height:12px;border:1.2px solid #444;display:inline-block;flex-shrink:0;cursor:pointer;position:relative;background:#fff;vertical-align:middle;}
+  .chk-box.checked::after{content:'✓';position:absolute;top:-3px;left:1px;font-size:11px;color:#000;font-weight:900;}
+  .chk-line{display:flex;align-items:center;gap:5px;font-size:10px;width:100%;margin-bottom:3px;cursor:pointer;}
+  .chk-line-half{display:flex;align-items:center;gap:5px;font-size:10px;width:50%;margin-bottom:3px;cursor:pointer;}
+  .sig-row td{height:42px;}
+  .versao{text-align:right;font-size:9px;color:#666;padding:3px 4px 2px;border:1px solid #888;border-top:none;}
+  .pdf-notice{display:none;background:#fff3cd;border:1px solid #ffc107;border-radius:4px;padding:8px 12px;font-size:11px;color:#856404;margin-bottom:8px;}
+  .pdf-notice.show{display:block;}
+
+  @media print{
+    @page{margin:10mm 10mm 10mm 10mm;size:A4;}
+    .top-buttons,.pdf-notice{display:none!important;}
+    .wrap{padding:0;max-width:100%;}
+    .finput,textarea.finput{background:transparent!important;}
+    .watermark-sus{color:rgba(160,160,160,0.22)!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    .watermark-text{color:rgba(160,160,160,0.18)!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    .sec-title{background:#8a8a8a!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    .tbl-header td{background:#c8c8c8!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  }
+</style>
+
+<div class="wrap">
+  <h2 style="position:absolute;left:-9999px">Guia de Contra-Referência OCI – Prefeitura de Belo Horizonte</h2>
+
+  <div class="top-buttons">
+    <button class="btn btn-clear" onclick="clearAll()">Limpar</button>
+    <button class="btn btn-print" onclick="window.print()">&#128438; Imprimir</button>
+    <button class="btn btn-pdf" onclick="downloadPDF()">&#8681; Baixar PDF</button>
+  </div>
+
+  <div class="pdf-notice" id="pdf-notice">
+    Na janela de impressão, selecione <strong>"Salvar como PDF"</strong> como destino e clique em Salvar.
+  </div>
+
+  <div class="form-page">
+    <div class="watermark">
+      <div class="watermark-sus">SUS</div>
+      <div class="watermark-text">Sistema Único de Saúde</div>
+    </div>
+
+    <div class="form-content">
+      <div class="header-outer">
+        <div class="header-logo-area">
+          <!-- LOGO OFICIAL DA PREFEITURA DE BH (PNG embedado) -->
+          <img class="logo-pbh"
+            src="./PNG PREFEITURA FUNDO BRANCO.png"
+            alt="Prefeitura Municipal de Belo Horizonte"
+          >
+        </div>
+        <div class="header-title-box">
+          <div class="header-title">GUIA DE CONTRA-REFERÊNCIA (OCI)</div>
+        </div>
+      </div>
+
+      <div class="sec-title sec-title-first">1 INFORMAÇÃO USUÁRIO</div>
+      <table class="tbl">
+        <tr>
+          <td style="width:68%"><span class="lbl">Nome completo do paciente</span><input class="finput" id="nome" type="text"></td>
+          <td><span class="lbl">CPF</span><input class="finput" id="cpf" type="text" placeholder="000.000.000-00"></td>
+        </tr>
+        <tr>
+          <td><span class="lbl">Nome social</span><input class="finput" id="nome_social" type="text"></td>
+          <td><span class="lbl">CNS</span><input class="finput" id="cns" type="text"></td>
+        </tr>
+        <tr>
+          <td><span class="lbl">Município de residência</span><input class="finput" id="municipio" type="text"></td>
+          <td><span class="lbl">Data de nascimento</span><input class="finput" id="dn" type="date"></td>
+        </tr>
+        <tr>
+          <td colspan="2"><span class="lbl">Centro de Saúde / Unid. de Referência (solicitante)</span><input class="finput" id="centro" type="text"></td>
+        </tr>
+        <tr>
+          <td><span class="lbl">Data inicial</span><input class="finput" id="data_ini" type="date"></td>
+          <td><span class="lbl">Data final</span><input class="finput" id="data_fim" type="date"></td>
+        </tr>
+      </table>
+
+      <div class="sec-title sec-title-first">2 CLÍNICA</div>
+      <table class="tbl">
+        <tr>
+          <td colspan="2"><span class="lbl">Identifique a especialidade da Oferta de Cuidado Integrado (OCI)</span><input class="finput" id="especialidade" type="text"></td>
+        </tr>
+        <tr>
+          <td style="width:68%"><span class="lbl">Suspeita diagnóstica / Diagnóstico inicial</span><input class="finput" id="diag_ini" type="text"></td>
+          <td><span class="lbl">CID</span><input class="finput" id="cid_ini" type="text"></td>
+        </tr>
+        <tr>
+          <td><span class="lbl">Diagnóstico final</span><input class="finput" id="diag_fin" type="text"></td>
+          <td><span class="lbl">CID</span><input class="finput" id="cid_fin" type="text"></td>
+        </tr>
+        <tr>
+          <td colspan="2">
+            <span class="lbl">Parecer, conduta e orientações</span>
+            <textarea class="finput" id="parecer"></textarea>
+          </td>
+        </tr>
+      </table>
+
+      <table class="tbl">
+        <tr class="tbl-header">
+          <td style="width:42%">EXAME / PROCEDIMENTO:</td>
+          <td>DATA / RESULTADO:</td>
+        </tr>
+        <tr><td class="exam-td"><input class="finput" id="ex1"></td><td><input class="finput" id="r1"></td></tr>
+        <tr><td class="exam-td"><input class="finput" id="ex2"></td><td><input class="finput" id="r2"></td></tr>
+        <tr><td class="exam-td"><input class="finput" id="ex3"></td><td><input class="finput" id="r3"></td></tr>
+      </table>
+
+      <table class="tbl">
+        <tr>
+          <td colspan="2"><span class="lbl">Diagnóstico final</span><input class="finput" id="diag_fin2" type="text"></td>
+        </tr>
+      </table>
+
+      <div class="check-area">
+        <span class="check-lbl-top">Encaminhamento / Monitoramento do acompanhamento no serviço até estabilização do quadro</span>
+        <div style="display:flex;flex-wrap:wrap;">
+          <div class="chk-line-half" onclick="toggleChk(0)"><span class="chk-box" id="cb0"></span> Alta</div>
+          <div class="chk-line-half" onclick="toggleChk(1)"><span class="chk-box" id="cb1"></span> Retorno ao Centro de Saúde de Referência</div>
+          <div class="chk-line-half" onclick="toggleChk(2)"><span class="chk-box" id="cb2"></span> Atendimento de urgência</div>
+          <div class="chk-line-half" onclick="toggleChk(3)"><span class="chk-box" id="cb3"></span> Internação</div>
+          <div class="chk-line" onclick="toggleChk(4)"><span class="chk-box" id="cb4"></span> Continuidade de cuidado na atenção especializada no próprio serviço de realização</div>
+          <div class="chk-line" onclick="toggleChk(5)"><span class="chk-box" id="cb5"></span> Abandono de acompanhamento/busca ativa sem sucesso</div>
+        </div>
+      </div>
+
+      <table class="tbl">
+        <tr class="sig-row">
+          <td style="width:78%"><span class="lbl">Assinatura e carimbo especialista responsável</span></td>
+          <td><span class="lbl">Data</span><input class="finput" id="data_assin" type="date"></td>
+        </tr>
+      </table>
+
+      <div class="versao">VERSÃO: 02/09/2025</div>
+    </div>
+  </div>
+</div>
+
+<script>
+var cbStates=[false,false,false,false,false,false];
+function toggleChk(i){
+  cbStates[i]=!cbStates[i];
+  var el=document.getElementById('cb'+i);
+  if(cbStates[i])el.classList.add('checked');
+  else el.classList.remove('checked');
+}
+function clearAll(){
+  if(!confirm('Limpar todos os campos?'))return;
+  document.querySelectorAll('.finput').forEach(function(el){el.value='';});
+  cbStates=[false,false,false,false,false,false];
+  for(var i=0;i<6;i++){var el=document.getElementById('cb'+i);if(el)el.classList.remove('checked');}
+}
+function downloadPDF(){
+  var notice=document.getElementById('pdf-notice');
+  notice.classList.add('show');
+  setTimeout(function(){
+    window.print();
+    setTimeout(function(){notice.classList.remove('show');},3000);
+  },300);
+}
+</script>
